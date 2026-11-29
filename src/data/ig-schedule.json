@@ -169,6 +169,12 @@
     "image": "/campaign/daily/nov29-ar-2-story.jpg"
   },
   {
+    "id": "nov29-ar-last2days-story",
+    "at": "2026-11-29T14:25:00+02:00",
+    "kind": "story",
+    "image": "/campaign/daily/nov29-ar-last2days-story.jpg"
+  },
+  {
     "id": "nov29-ar-3-story",
     "at": "2026-11-29T16:00:00+02:00",
     "kind": "story",
