@@ -20,10 +20,9 @@ import { StripCountdown } from "./StripCountdown";
  * The rule itself (first order per phone, minimum order) is enforced only at
  * checkout, in src/lib/orders/web.ts.
  *
- * It also leads with "Pay cash on delivery" (owner request 2026-11-12: every
- * visitor should know straight away that they can pay cash) - shown whenever
- * checkout really offers cash (same test as checkout, src/lib/payment-methods.ts),
- * with or without a welcome code.
+ * Above it, on every page, a bright notice bar (owner request 2026-12-01): local delivery only
+ * (the country + the West Bank, nothing abroad) and cash on delivery only - the cash part shown
+ * whenever checkout really offers cash (same test as checkout, src/lib/payment-methods.ts).
  *
  * Dated sale codes (owner request 2026-11-12, Black Friday): promo.json's `sale` is a code for everyone
  * with start + end dates; between them the navy sale strip replaces the welcome offer, chosen by the
@@ -45,17 +44,10 @@ const strong = (chunks: React.ReactNode) => (
 
 export async function PromoBanner() {
   const cash = enabledPaymentMethods().cash;
-  if (!welcome && !sale && !cash) return null;
   const t = await getTranslations("promo");
   const locale = await getLocale();
   const amountOf = (c: Code) => (c.kind === "fixed" ? `₪${c.value}` : `${c.value}%`);
 
-  const cashNote = cash ? (
-    <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-bold">
-      <CashIcon className="h-[1.15em] w-[1.15em] shrink-0" />
-      {t("cash")}
-    </span>
-  ) : null;
   // the "Shop now" link text is dropped on phones so the strip stays short; the whole strip is the link
   const cta = (
     <>
@@ -64,7 +56,34 @@ export async function PromoBanner() {
     </>
   );
 
-  const welcomeStrip = welcome || cash ? (
+  // Owner request 2026-12-01 ("very important information"): a bright bar on every page saying
+  // delivery is local only (the country + the West Bank, no shipping abroad - the country is
+  // deliberately not named, owner's wish) and payment is cash on delivery only. It replaces the
+  // cash note that used to lead the welcome strip.
+  const notice = (
+    <div
+      data-kv-chrome
+      role="note"
+      className="relative z-40 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 bg-[#ffc327] px-4 py-2 text-center text-[13px] font-bold leading-snug text-[#0b1226] sm:text-sm"
+    >
+      <span className="inline-flex items-center gap-1.5">
+        <svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" className="h-[1.2em] w-[1.2em] shrink-0">
+          <path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3v3h-7z" />
+          <circle cx="6.5" cy="17.5" r="1.7" />
+          <circle cx="17" cy="17.5" r="1.7" />
+        </svg>
+        {t("shipLocal")}
+      </span>
+      {cash ? (
+        <span className="inline-flex items-center gap-1.5">
+          <CashIcon className="h-[1.2em] w-[1.2em] shrink-0" />
+          {t("cashOnly")}
+        </span>
+      ) : null}
+    </div>
+  );
+
+  const welcomeStrip = welcome ? (
     <Link
       href="/shop"
       // data-kv-chrome: measured and hidden by the home page video hero (HeroVideo.tsx).
@@ -72,18 +91,19 @@ export async function PromoBanner() {
       data-kv-chrome
       className="relative z-40 block border-b border-rule bg-accent px-4 py-2.5 text-center text-sm font-medium text-accent-ink transition-opacity hover:opacity-90"
     >
-      {cashNote}
-      {cash && welcome ? <span className="mx-2 opacity-70">·</span> : null}
-      {!welcome
-        ? null
-        : welcome.minOrder > 0
-          ? t.rich("welcome", { amount: amountOf(welcome), min: `₪${welcome.minOrder}`, code: welcome.code, c: strong })
-          : t.rich("welcomeNoMin", { amount: amountOf(welcome), code: welcome.code, c: strong })}
+      {welcome.minOrder > 0
+        ? t.rich("welcome", { amount: amountOf(welcome), min: `₪${welcome.minOrder}`, code: welcome.code, c: strong })
+        : t.rich("welcomeNoMin", { amount: amountOf(welcome), code: welcome.code, c: strong })}
       {cta}
     </Link>
   ) : null;
 
-  if (!sale) return welcomeStrip;
+  if (!sale) return (
+    <>
+      {notice}
+      {welcomeStrip}
+    </>
+  );
 
   // Black Friday strip (owner request 2026-11-15, the owner's mockup): black bar, red "BLACK FRIDAY"
   // marks at both ends (from sm up), the offer in the middle. The code itself is applied
@@ -119,12 +139,15 @@ export async function PromoBanner() {
   );
 
   return (
-    <PromoSwitch
+    <>
+      {notice}
+      <PromoSwitch
       welcome={welcomeStrip}
       sale={saleStrip}
       startsAt={sale.startsAt}
       endsAt={sale.endsAt}
-      saleAtBuild={builtAt >= Date.parse(sale.startsAt) && builtAt < Date.parse(sale.endsAt)}
-    />
+        saleAtBuild={builtAt >= Date.parse(sale.startsAt) && builtAt < Date.parse(sale.endsAt)}
+      />
+    </>
   );
 }

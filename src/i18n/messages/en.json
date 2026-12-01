@@ -4,7 +4,8 @@
     "description": "Club and national team football shirts in Fan and Player versions. Clear prices, delivery nationwide."
   },
   "promo": {
-    "cash": "Pay cash on delivery",
+    "shipLocal": "Delivery within the country & the West Bank only · no international shipping",
+    "cashOnly": "Payment: cash on delivery only",
     "welcome": "{amount} off your first order of {min} or more — code <c>{code}</c> at checkout",
     "welcomeNoMin": "{amount} off your first order — code <c>{code}</c> at checkout",
     "cta": "Shop now",
