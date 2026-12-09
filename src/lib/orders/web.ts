@@ -152,8 +152,8 @@ export async function prepareOrder(req: CreateOrderRequest, opts: { claimCodes: 
       const store = getStoreProduct(i.handle);
       const patches = store ? sanitizePatches(i.patches, store) : [];
       const kids = !!p!.flags?.includes(KIDS_KIT_FLAG);
-      const kit = kids || p!.is_kit_with_shorts; // kits: short sleeve only; kids kits: fan version (requote() prices them from these)
-      return { order_id: order.id, product_id: p!.id, description: p!.title_en, audience: kids ? "kids" : "adult", version: kids ? "fan" : i.version, sleeve: kit ? "short" : i.sleeve, size: i.size, qty: i.qty, print_name: name, print_number: number, patches, bundle: kit ? null : bundleOf(i.bundle) };
+      const kit = kids || p!.is_kit_with_shorts; // kits: no bundle; kids kits: fan version; short or long sleeve (owner 2026-12-09) - requote() prices them from these
+      return { order_id: order.id, product_id: p!.id, description: p!.title_en, audience: kids ? "kids" : "adult", version: kids ? "fan" : i.version, sleeve: i.sleeve, size: i.size, qty: i.qty, print_name: name, print_number: number, patches, bundle: kit ? null : bundleOf(i.bundle) };
     })).select("id"), "web items");
     if (accessories.length) {
       must(await db().from("order_accessories").insert(accessories.map(({ a, handle, qty, bundle, model }) => ({

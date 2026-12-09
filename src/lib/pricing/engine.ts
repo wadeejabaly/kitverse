@@ -98,6 +98,8 @@ function groupFor(item: CartItem, groups: PriceGroup[]): PriceGroup {
     const m = g.match;
     if ((m.kit_with_shorts ?? false) !== isAdultKit) return false;
     if (m.audience && !m.audience.includes(item.audience)) return false;
+    // kids kits only take groups written for kids (a long-sleeve kids kit must not fall into fan_long - owner 2026-12-09)
+    if (item.audience === "kids" && !m.audience?.includes("kids")) return false;
     if (m.version && m.version !== item.version) return false;
     if (m.sleeve && m.sleeve !== item.sleeve) return false;
     if (m.era && m.era !== item.era) return false;

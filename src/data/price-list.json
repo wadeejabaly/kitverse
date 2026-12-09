@@ -230,6 +230,63 @@
       "name_en": "Adult kit, player version (shirt + shorts)"
     },
     {
+      "id": "kids_kit_long",
+      "name_en": "Kids kit, long sleeve (shirt + shorts)",
+      "name_ar": "طقم الأطفال بأكمام طويلة",
+      "price": 160,
+      "match": {
+        "audience": [
+          "kids"
+        ],
+        "sleeve": "long"
+      },
+      "source": "owner request 2026-12-09"
+    },
+    {
+      "id": "adult_kit_long",
+      "name_en": "Adult kit, long sleeve (shirt + shorts)",
+      "name_ar": "طقم الكبار بأكمام طويلة",
+      "price": 170,
+      "match": {
+        "audience": [
+          "adult"
+        ],
+        "kit_with_shorts": true,
+        "sleeve": "long"
+      },
+      "source": "owner request 2026-12-09"
+    },
+    {
+      "id": "adult_kit_player_long",
+      "name_en": "Adult kit, player version, long sleeve (shirt + shorts)",
+      "name_ar": "طقم الكبار نسخة اللاعبين بأكمام طويلة",
+      "price": 180,
+      "match": {
+        "audience": [
+          "adult"
+        ],
+        "version": "player",
+        "kit_with_shorts": true,
+        "sleeve": "long"
+      },
+      "source": "owner request 2026-12-09"
+    },
+    {
+      "id": "adult_kit_retro_long",
+      "name_en": "Adult kit, retro, long sleeve (shirt + shorts)",
+      "name_ar": "طقم الكبار ريترو بأكمام طويلة",
+      "price": 190,
+      "match": {
+        "audience": [
+          "adult"
+        ],
+        "era": "retro",
+        "kit_with_shorts": true,
+        "sleeve": "long"
+      },
+      "source": "owner request 2026-12-09"
+    },
+    {
       "id": "bundle_fan",
       "name_en": "Fan version in a bundle",
       "name_ar": "نسخة المشجعين ضمن البكج",

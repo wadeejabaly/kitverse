@@ -58,8 +58,9 @@ async function prepareItem(it: NewItem): Promise<Result<Omit<ItemRow, "id">>> {
   if (isOutOfStock(p.flags)) return { ok: false, error: "this shirt is OUT OF STOCK right now - tell the customer and suggest a similar shirt" };
   // Owner decision 2026-10-26: every adult shirt also comes in long sleeve (the website sells it for all
   // of them) - a shirt listed only as short sleeve takes its long-sleeve order from that same listing.
+  // Full kits, adult and kids, too (owner 2026-12-09).
   const opt = p.options.find((o) => o.audience === it.audience && o.version === it.version && o.sleeve === it.sleeve)
-    ?? (it.sleeve === "long" && it.audience !== "kids" ? p.options.find((o) => o.audience === it.audience && o.version === it.version && o.sleeve === "short") : undefined);
+    ?? (it.sleeve === "long" ? p.options.find((o) => o.audience === it.audience && o.version === it.version && o.sleeve === "short") : undefined);
   if (!opt) {
     const have = p.options.map((o) => `${o.audience}/${o.version}/${o.sleeve}`).join(", ");
     return { ok: false, error: `this shirt is not listed as ${it.audience}/${it.version}/${it.sleeve}. Listed: ${have}`, needsOwner: "variant not in supplier catalog" };

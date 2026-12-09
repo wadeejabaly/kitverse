@@ -154,6 +154,11 @@ const ADULT_KIT_PRICE = groupPrice("adult_kit");
 const ADULT_KIT_PLAYER_PRICE = groupPrice("adult_kit_player") || ADULT_KIT_PRICE;
 const ADULT_KIT_RETRO_PRICE = groupPrice("adult_kit_retro") || ADULT_KIT_PRICE;
 const KIDS_KIT_PRICE = groupPrice("kids_kit");
+/** Long-sleeve kits (owner request 2026-12-09: "long sleeve shirt for 10 more shekels, adults and children") - their own `*_long` groups in admin Pricing; without one, the short-sleeve kit price. */
+const ADULT_KIT_LONG_PRICE = groupPrice("adult_kit_long") || ADULT_KIT_PRICE;
+const ADULT_KIT_PLAYER_LONG_PRICE = groupPrice("adult_kit_player_long") || ADULT_KIT_PLAYER_PRICE;
+const ADULT_KIT_RETRO_LONG_PRICE = groupPrice("adult_kit_retro_long") || ADULT_KIT_RETRO_PRICE;
+const KIDS_KIT_LONG_PRICE = groupPrice("kids_kit_long") || KIDS_KIT_PRICE;
 
 /** Club bundles keep their own price (owner request 2026-11-15: "keep them as 330") - the `bundle_player` / `bundle_player_long` groups in admin Pricing; without them a bundle shirt costs the normal player price. */
 const BUNDLE_PLAYER_PRICE = groupPrice("bundle_player") || PLAYER_PRICE;
@@ -168,14 +173,18 @@ const BUNDLE_FAN_LONG_PRICE = groupPrice("bundle_fan_long") || FAN_LONG_PRICE;
  * a Retro-Player.
  */
 export function priceFor(season: string, size: Size, version: Version, sleeve: Sleeve = "short", set?: ProductSet, bundle = false): number {
-  // kits are short sleeve only; kids kits are one price (fan), adult kits fan/player + the 3XL/4XL surcharge
-  if (set === "kids_kit") return KIDS_KIT_PRICE;
+  const long = sleeve === "long";
+  // kits: short or long sleeve (owner 2026-12-09); kids kits are one price (fan), adult kits fan/player + the 3XL/4XL surcharge
+  if (set === "kids_kit") return long ? KIDS_KIT_LONG_PRICE : KIDS_KIT_PRICE;
   if (set === "kit") {
     // retro kits have one price (no fan/player split); current kits: fan or player
-    const kit = isRetroSeason(season) ? ADULT_KIT_RETRO_PRICE : version === "player" ? ADULT_KIT_PLAYER_PRICE : ADULT_KIT_PRICE;
+    const kit = isRetroSeason(season)
+      ? (long ? ADULT_KIT_RETRO_LONG_PRICE : ADULT_KIT_RETRO_PRICE)
+      : version === "player"
+        ? (long ? ADULT_KIT_PLAYER_LONG_PRICE : ADULT_KIT_PLAYER_PRICE)
+        : (long ? ADULT_KIT_LONG_PRICE : ADULT_KIT_PRICE);
     return kit + sizeSurcharge(size);
   }
-  const long = sleeve === "long";
   if (bundle && !isRetroSeason(season)) {
     const b = version === "player" ? (long ? BUNDLE_PLAYER_LONG_PRICE : BUNDLE_PLAYER_PRICE) : long ? BUNDLE_FAN_LONG_PRICE : BUNDLE_FAN_PRICE;
     return b + sizeSurcharge(size);

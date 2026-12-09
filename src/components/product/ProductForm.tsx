@@ -62,7 +62,7 @@ export function ProductForm({
   /** Photo + title for the add-to-cart confirmation (redesign phase 2). */
   image?: string;
   title?: string;
-  /** A full kit (owner request 2026-11-15): short sleeve only; kids kits = kids sizes 16-28, fan version. */
+  /** A full kit (owner request 2026-11-15): kids kits = kids sizes 16-28, fan version; short or long sleeve (owner 2026-12-09). */
   set?: ProductSet;
 }) {
   const t = useTranslations("product");
@@ -93,7 +93,7 @@ export function ProductForm({
   const pieces = patchPieces(patches, retro);
 
   const unitPrice =
-    priceFor(season, size, kids ? "fan" : version, set ? "short" : sleeve, set) +
+    priceFor(season, size, kids ? "fan" : version, sleeve, set) +
     (hasName ? ADDONS.nameNumber : 0) +
     patchesTotal(pieces);
 
@@ -115,7 +115,7 @@ export function ProductForm({
       handle,
       size,
       version: kids ? "fan" : version,
-      sleeve: set ? "short" : sleeve,
+      sleeve,
       patches,
       qty,
       ...(hasName ? { nameNumber: trimmedName } : {}),
@@ -211,8 +211,8 @@ export function ProductForm({
 
       {/* Sleeve (owner decision 2026-10-26): offered on every shirt, retro
           included — unlike Version, there is no era this hides for, since
-          the price list has a long-sleeve group for retro too. */}
-      {set ? null : (
+          the price list has a long-sleeve group for retro too. Full kits too,
+          adults and kids (owner 2026-12-09: long-sleeve shirt +₪10). */}
       <fieldset className="mb-7 border-0 p-0">
         <legend className="kv-legend">{t("sleeve")}</legend>
         <div className="flex flex-wrap gap-2.5">
@@ -225,14 +225,13 @@ export function ProductForm({
               {option === "short" ? t("sleeveShort") : t("sleeveLong")}
               {option === "long" ? (
                 <small className="ms-1.5 text-ink-soft">
-                  <AddOn value={priceFor(season, size, version, "long") - priceFor(season, size, version, "short")} />
+                  <AddOn value={priceFor(season, size, kids ? "fan" : version, "long", set) - priceFor(season, size, kids ? "fan" : version, "short", set)} />
                 </small>
               ) : null}
             </OptionButton>
           ))}
         </div>
       </fieldset>
-      )}
 
       {/* Name and number */}
       <fieldset className="mb-7 border-0 p-0">
