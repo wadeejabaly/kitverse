@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
-import { SALE, saleAmount, saleOn } from "@/lib/sale";
+import { SALE, saleAmount, saleOn, saleTheme } from "@/lib/sale";
 
 /**
  * "Claim your Black Friday discount?" (owner request 2026-11-15). While the dated sale runs, a visitor
@@ -75,16 +75,23 @@ export function SaleClaim() {
     setShow(false);
   };
   const amount = `⁦${saleAmount(SALE)}⁩`;
+  const xmas = saleTheme(SALE) === "xmas"; // owner 2026-12-20
   const min = `⁦₪${SALE.minOrder}⁩`;
 
   return (
-    <dialog ref={dialogRef} className="kv-claim" aria-labelledby="kv-claim-title" onCancel={() => answer(false)}>
+    <dialog ref={dialogRef} className={xmas ? "kv-claim kv-claim--xmas" : "kv-claim"} aria-labelledby="kv-claim-title" onCancel={() => answer(false)}>
       <div className="kv-claim-panel">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/home/bf/lockup.webp" alt="Black Friday" width={960} height={478} className="kv-claim-lockup" />
+        {xmas ? (
+          <p aria-hidden className="kv-claim-xmas">✦ MERRY CHRISTMAS ✦</p>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src="/home/bf/lockup.webp" alt="Black Friday" width={960} height={478} className="kv-claim-lockup" />
+        )}
         <h2 id="kv-claim-title" className="kv-claim-title">{t("claimTitle", { amount })}</h2>
         <p className="kv-claim-body">
-          {SALE.minOrder > 0 ? t("claimBodyMin", { amount, min }) : t("claimBody", { amount })}
+          {xmas
+            ? (SALE.minOrder > 0 ? t("claimBodyXmasMin", { amount, min }) : t("claimBodyXmas", { amount }))
+            : SALE.minOrder > 0 ? t("claimBodyMin", { amount, min }) : t("claimBody", { amount })}
         </p>
         <p className="kv-claim-code latin" dir="ltr">{SALE.code}</p>
         <div className="kv-claim-actions">

@@ -18,7 +18,10 @@
     "claimNo": "No thanks",
     "claimNote": "Say yes and the code is added at checkout for you. Say no and you can still type it yourself.",
     "saleStripAll": "{amount} off all shirts and kits <s>|</s> code <c>{code}</c> · online only!",
-    "endsIn": "Ends in"
+    "endsIn": "Ends in",
+    "saleStripOrders": "{amount} off orders of {min} or more (shipping not included) <s>|</s> code <c>{code}</c> · online only!",
+    "claimBodyXmasMin": "Christmas: {amount} off orders of {min} or more (shipping not included), online only.",
+    "claimBodyXmas": "Christmas: {amount} off every order, online only."
   },
   "nav": {
     "home": "Home",
@@ -153,6 +156,19 @@
       "minutes": "min",
       "seconds": "sec",
       "allLine": "off all shirts and kits"
+    },
+    "xmas": {
+      "eyebrow": "KITVERSE JERSEYS",
+      "title": "Merry Christmas",
+      "discount": "{amount} OFF",
+      "minLine": "on orders of {min}+ · shipping not included",
+      "allLine": "on every order",
+      "sub": "Gift a shirt this Christmas: club and national-team shirts, classic and current, in great quality.",
+      "countdownLabel": "Christmas sale ends in",
+      "days": "days",
+      "hours": "hrs",
+      "minutes": "min",
+      "seconds": "sec"
     }
   },
   "common": {

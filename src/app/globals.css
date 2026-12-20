@@ -3063,6 +3063,129 @@ html:has(.kv-vhero[data-intro="done"]) [data-consent-banner] {
   }
 }
 
+/* ============================================================
+   CHRISTMAS (owner request 2026-12-20): the same sale hero, strip and
+   pop-up as Black Friday, re-coloured green + gold with a red accent,
+   a text title instead of the lockup picture, and falling snow.
+   Only while an XMAS code runs (saleTheme() in src/lib/sale.ts);
+   scoped to .kv-vhero--xmas / .kv-xmas-strip / .kv-claim--xmas.
+   ============================================================ */
+.kv-bf-strip-code { color: #ff4a4f; }
+.kv-vhero--xmas {
+  background: linear-gradient(180deg, #03140d 0%, #020c08 55%, var(--flood-ground) 100%);
+}
+@media (orientation: landscape) and (width >= 48rem) {
+  .kv-vhero--xmas .kv-vhero-shade {
+    background:
+      linear-gradient(270deg, rgb(2 12 8 / 0.8) 0%, rgb(2 12 8 / 0.45) 32%, transparent 52%),
+      linear-gradient(180deg, transparent 86%, var(--flood-ground) 100%);
+  }
+}
+.kv-xmas-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0.7rem 0 0.9rem;
+  font-size: clamp(2.3rem, 4.6vw, 4.1rem);
+  font-weight: 900;
+  line-height: 1.05;
+  background: linear-gradient(180deg, #fff6d8 0%, #f1c768 45%, #c8912e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 4px 18px rgb(230 180 80 / 0.35));
+}
+.kv-xmas-star {
+  font-size: 0.55em;
+  color: #f1c768;
+  -webkit-text-fill-color: #f1c768;
+}
+.kv-vhero--xmas .kv-bf-discount::before {
+  inset: 0 -4%;
+  border-radius: 14px;
+  background: linear-gradient(100deg, #9e0d22 0%, #d3122f 50%, #9e0d22 100%);
+  box-shadow: 0 10px 30px -10px rgb(211 18 47 / 0.7), inset 0 0 0 2px rgb(241 199 104 / 0.55);
+  transform: skewX(-6deg);
+}
+.kv-vhero--xmas .kv-bf-discount span { font-style: normal; text-shadow: 0 3px 14px rgb(60 0 0 / 0.5); }
+.kv-vhero--xmas .kv-bf-min {
+  border-color: #e6b450;
+  background: rgb(3 22 14 / 0.72);
+  box-shadow: 0 0 22px -4px rgb(230 180 80 / 0.55), inset 0 0 14px -6px rgb(230 180 80 / 0.5);
+}
+.kv-vhero--xmas .kv-bf-min svg { color: #f1c768; }
+.kv-vhero--xmas .kv-bf-min { font-size: clamp(0.98rem, 1.2vw, 1.18rem); }
+.kv-vhero--xmas .kv-stadium-cta { background: #c8102e; box-shadow: 0 16px 34px -14px rgb(200 16 46 / 0.7); }
+.kv-vhero--xmas .kv-stadium-cta:hover { background: #e01535; box-shadow: 0 18px 40px -12px rgb(224 21 53 / 0.8); }
+.kv-vhero--xmas .kv-stadium-link { border-bottom-color: #e6b450; }
+.kv-vhero--xmas .kv-stadium-cash { border-color: rgb(230 180 80 / 0.5); background: rgb(230 180 80 / 0.08); }
+.kv-vhero--xmas .kv-stadium-cash svg,
+.kv-vhero--xmas .kv-stadium-meta-item svg { color: #f1c768; }
+.kv-vhero--xmas .kv-stadium-meta-price { color: #f1c768; }
+.kv-vhero--xmas .kv-showcase-arrow { border-color: rgb(230 180 80 / 0.55); }
+.kv-vhero--xmas .kv-bf-countdown-cell {
+  border-color: rgb(230 180 80 / 0.45);
+  background: linear-gradient(180deg, rgb(6 40 26 / 0.92), rgb(2 16 10 / 0.92));
+}
+.kv-vhero--xmas .kv-bf-countdown-unit { color: #f1c768; }
+@media (width >= 48rem) and (orientation: landscape) and (height < 56rem) {
+  .kv-xmas-title { margin-top: 0; font-size: clamp(2rem, 3.6vw, 3.2rem); }
+}
+
+/* falling snow (Snowfall.tsx) */
+.kv-snow {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.kv-snow span {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.8);
+  animation-name: kv-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes kv-snow-fall {
+  from { transform: translate3d(0, -12px, 0); }
+  to { transform: translate3d(var(--kv-drift, 0), 110vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kv-snow { display: none; }
+}
+
+/* the strip */
+.kv-xmas-strip {
+  border-bottom-color: rgb(230 180 80 / 0.4);
+  background: linear-gradient(90deg, #4a0612, #062a1a 28%, #04170f 50%, #062a1a 72%, #4a0612);
+}
+.kv-xmas-strip .kv-bf-strip-pct { border-color: #f1c768; color: #f1c768; box-shadow: 0 0 10px -2px rgb(241 199 104 / 0.7); }
+.kv-xmas-strip .kv-bf-strip-word span,
+.kv-xmas-strip .kv-bf-strip-code,
+.kv-xmas-strip .kv-bf-strip-text svg { color: #f1c768; }
+.kv-xmas-strip .kv-bf-strip-timer { border-color: rgb(241 199 104 / 0.55); background: rgb(241 199 104 / 0.1); }
+.kv-xmas-strip .kv-bf-strip-timer b { color: #f1c768; }
+
+/* the "claim it?" pop-up */
+.kv-claim--xmas .kv-claim-panel {
+  background: radial-gradient(120% 80% at 50% 0%, #0b3a25 0%, #05190f 55%, #030c08 100%);
+  border-color: rgb(230 180 80 / 0.5);
+  box-shadow: 0 0 40px -6px rgb(230 180 80 / 0.45), 0 30px 80px -20px rgb(0 0 0 / 0.8);
+}
+.kv-claim--xmas .kv-claim-code { border-color: #e6b450; background: rgb(230 180 80 / 0.1); }
+.kv-claim-xmas {
+  margin: 4px 0 10px;
+  color: #f1c768;
+  font-size: 1.15rem;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
 /* "Claim your Black Friday discount?" pop-up (owner request 2026-11-15, SaleClaim.tsx) */
 .kv-claim{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:100%;height:100%}
 .kv-claim[open]{display:grid;place-items:center}

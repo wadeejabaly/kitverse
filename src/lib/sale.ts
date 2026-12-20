@@ -19,7 +19,20 @@ export type Sale = {
   minOrder: number;
   startsAt: string;
   endsAt: string;
+  /** "shirts" = off the shirts and kits only (Black Friday); "order" = off the whole order's items (Christmas). Never off delivery. */
+  appliesTo?: "order" | "shirts";
 };
+
+/**
+ * Which look the sale wears (owner request 2026-12-20, Christmas): a code starting with XMAS or
+ * CHRISTMAS gets the Christmas look (public/home/xmas/, green + gold, falling snow, `home.xmas` texts),
+ * anything else the Black Friday look it was built for. The look follows the code, so the next sale
+ * only needs a code in admin Discounts (and, for a new look, a branch here).
+ */
+export type SaleTheme = "bf" | "xmas";
+export function saleTheme(sale: Pick<Sale, "code"> | null = SALE): SaleTheme {
+  return sale && /^(XMAS|CHRISTMAS)/i.test(sale.code) ? "xmas" : "bf";
+}
 
 export const SALE: Sale | null = ((promo as { sale?: Sale }).sale ?? null);
 

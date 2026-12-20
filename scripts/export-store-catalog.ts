@@ -193,7 +193,7 @@ async function main() {
     .eq("active", true).eq("first_order_only", true).order("created_at", { ascending: false });
   if (ce) throw ce;
   const nowIso = new Date().toISOString();
-  type CodeRow = { code: string; kind: "percent" | "fixed"; value: number; min_order: number; starts_at: string | null; ends_at: string | null; max_uses: number | null; used_count: number };
+  type CodeRow = { code: string; kind: "percent" | "fixed"; value: number; min_order: number; starts_at: string | null; ends_at: string | null; max_uses: number | null; used_count: number; applies_to?: string | null };
   const welcome = ((codes ?? []) as CodeRow[]).find((c) => (!c.starts_at || c.starts_at <= nowIso) && (!c.ends_at || c.ends_at > nowIso) && (c.max_uses == null || c.used_count < c.max_uses));
   // Single-use codes (e.g. the Monday riddle prize, owner 2026-11-14) never become the banner: max_uses must be empty.
   // A dated sale code (owner request 2026-11-12, Black Friday): the next active code that is for everyone
@@ -201,7 +201,7 @@ async function main() {
   // banner swaps to it in the browser between those dates (PromoBanner/PromoSwitch), so it appears and
   // disappears on time without a deploy.
   const { data: saleCodes, error: se } = await db.from("discount_codes")
-    .select("code,kind,value,min_order,starts_at,ends_at,max_uses,used_count")
+    .select("code,kind,value,min_order,starts_at,ends_at,max_uses,used_count,applies_to")
     .eq("active", true).eq("first_order_only", false).not("starts_at", "is", null).not("ends_at", "is", null).is("max_uses", null)
     .gt("ends_at", nowIso).order("starts_at", { ascending: true }).limit(1);
   if (se) throw se;
@@ -209,7 +209,7 @@ async function main() {
   const asIls = (c: CodeRow) => ({ code: c.code, kind: c.kind, value: c.kind === "fixed" ? c.value / 100 : c.value, minOrder: c.min_order / 100 });
   writeFileSync("src/data/promo.json", JSON.stringify({
     ...(welcome ? { welcome: asIls(welcome) } : {}),
-    ...(sale ? { sale: { ...asIls(sale), startsAt: sale.starts_at, endsAt: sale.ends_at } } : {}),
+    ...(sale ? { sale: { ...asIls(sale), startsAt: sale.starts_at, endsAt: sale.ends_at, appliesTo: sale.applies_to === "shirts" ? "shirts" : "order" } } : {}),
   }, null, 2) + "\n");
 
   writeFileSync("src/data/catalog.json", JSON.stringify({ products }, null, 2) + "\n");

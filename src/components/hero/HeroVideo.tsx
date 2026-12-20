@@ -12,7 +12,8 @@ import { HeroChromeOffset } from "./HeroChromeOffset";
 import { JerseyShowcase, type ShowcaseItem } from "./JerseyShowcase";
 import { INTRO_RETRY_KEY, INTRO_SEEN_KEY } from "./intro";
 import { BfCountdown } from "./BfCountdown";
-import { SALE, saleAmount } from "@/lib/sale";
+import { SALE, saleAmount, saleTheme } from "@/lib/sale";
+import { Snowfall } from "./Snowfall";
 
 /**
  * THE VIDEO HERO — the home page hero (owner request 2026-11-11).
@@ -63,7 +64,10 @@ import { SALE, saleAmount } from "@/lib/sale";
  */
 export async function HeroVideo({ locale, blackFriday = false }: { locale: string; blackFriday?: boolean }) {
   const t = await getTranslations("home.hero");
-  const tb = await getTranslations("home.bf");
+  // Christmas (owner 2026-12-20) reuses the Black Friday hero with its own pictures, colours and texts
+  const xmas = blackFriday && saleTheme() === "xmas";
+  const tb = await getTranslations(xmas ? "home.xmas" : "home.bf");
+  const saleDir = xmas ? "/home/xmas" : "/home/bf";
   // Black Friday version (owner request 2026-11-15): same hero, same shirts on the same podium, but the
   // red Black Friday scene (public/home/bf/, Higgsfield restyles of podium.webp / podium-portrait.webp,
   // so SHOWCASE_STAGE still lands every shirt on the podium), no film, and the sale copy + countdown.
@@ -91,7 +95,7 @@ export async function HeroVideo({ locale, blackFriday = false }: { locale: strin
   const playerFrom = priceFor("2026/27", "S", "player");
 
   return (
-    <section id="kv-vhero" className={bf ? "kv-vhero kv-vhero--bf" : "kv-vhero"} suppressHydrationWarning>
+    <section id="kv-vhero" className={bf ? (xmas ? "kv-vhero kv-vhero--bf kv-vhero--xmas" : "kv-vhero kv-vhero--bf") : "kv-vhero"} suppressHydrationWarning>
       <InlineScript html={START_SCRIPT} />
       <HeroChromeOffset />
 
@@ -105,8 +109,8 @@ export async function HeroVideo({ locale, blackFriday = false }: { locale: strin
               content (the optimizer's revalidated responses report 0 bytes,
               which Chrome's LCP skips - measured live 2026-11-12). */}
           <picture>
-            <source media="(orientation: portrait)" srcSet={bf ? "/home/bf/podium-portrait.webp" : "/home/hero/podium-portrait.webp"} width={1080} height={1920} />
-            <img src={bf ? "/home/bf/podium.webp" : "/home/hero/podium.webp"} alt="" width={1920} height={1080} fetchPriority="high" decoding="async" className="kv-vhero-still" />
+            <source media="(orientation: portrait)" srcSet={bf ? `${saleDir}/podium-portrait.webp` : "/home/hero/podium-portrait.webp"} width={1080} height={1920} />
+            <img src={bf ? `${saleDir}/podium.webp` : "/home/hero/podium.webp"} alt="" width={1920} height={1080} fetchPriority="high" decoding="async" className="kv-vhero-still" />
           </picture>
           {bf ? null : (
             <>
@@ -145,6 +149,7 @@ export async function HeroVideo({ locale, blackFriday = false }: { locale: strin
         </div>
       </div>
       <div aria-hidden className="kv-vhero-shade" />
+      {xmas ? <Snowfall /> : null}
 
       <div className="kv-vhero-copy">
         <div className="kv-vhero-copy-inner">
@@ -157,9 +162,17 @@ export async function HeroVideo({ locale, blackFriday = false }: { locale: strin
             </span>
             {bf ? (
               <>
-                <h1 className="kv-bf-title kv-vhero-in" style={{ "--i": 1 } as React.CSSProperties}>
-                  <img src="/home/bf/lockup.webp" alt={tb("title")} width={960} height={478} decoding="async" className="kv-bf-lockup" />
-                </h1>
+                {xmas ? (
+                  // Christmas: the title is real text (all three languages), gold on the green scene
+                  <h1 className="kv-xmas-title kv-vhero-in" style={{ "--i": 1 } as React.CSSProperties}>
+                    <span aria-hidden className="kv-xmas-star">✦</span>
+                    {tb("title")}
+                  </h1>
+                ) : (
+                  <h1 className="kv-bf-title kv-vhero-in" style={{ "--i": 1 } as React.CSSProperties}>
+                    <img src="/home/bf/lockup.webp" alt={tb("title")} width={960} height={478} decoding="async" className="kv-bf-lockup" />
+                  </h1>
+                )}
                 <p className="kv-bf-discount kv-vhero-in" style={{ "--i": 1 } as React.CSSProperties}>
                   <span>{tb("discount", { amount: `\u2066${saleAmount(bf)}\u2069` })}</span>
                 </p>

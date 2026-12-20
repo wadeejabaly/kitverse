@@ -5,6 +5,7 @@ import { PromoSwitch } from "@/components/shared/PromoSwitch";
 import { enabledPaymentMethods } from "@/lib/payment-methods";
 import { CashIcon } from "./CashIcon";
 import { StripCountdown } from "./StripCountdown";
+import { saleTheme } from "@/lib/sale";
 
 /**
  * Site-wide strip for the first-order welcome code (owner request
@@ -29,7 +30,7 @@ import { StripCountdown } from "./StripCountdown";
  * shopper's clock in PromoSwitch so it starts and stops on time without a deploy.
  */
 type Code = { code: string; kind: "percent" | "fixed"; value: number; minOrder: number };
-type Sale = Code & { startsAt: string; endsAt: string };
+type Sale = Code & { startsAt: string; endsAt: string; appliesTo?: "order" | "shirts" };
 const data = promo as { welcome?: Code; sale?: Sale };
 const welcome = data.welcome;
 const sale = data.sale;
@@ -108,16 +109,22 @@ export async function PromoBanner() {
   // Black Friday strip (owner request 2026-11-15, the owner's mockup): black bar, red "BLACK FRIDAY"
   // marks at both ends (from sm up), the offer in the middle. The code itself is applied
   // automatically at checkout while the sale runs (CheckoutView), so the strip doesn't ask for it.
+  // Christmas (owner 2026-12-20): same strip, green + gold, "MERRY CHRISTMAS" marks with a snowflake
+  const xmas = saleTheme(sale) === "xmas";
   const bfMark = (
     <span aria-hidden className="kv-bf-strip-mark">
-      <span className="kv-bf-strip-pct">%</span>
+      <span className="kv-bf-strip-pct">{xmas ? "❄" : "%"}</span>
       <span className="latin kv-bf-strip-word">
-        BLACK <span>FRIDAY</span>
+        {xmas ? <>MERRY <span>CHRISTMAS</span></> : <>BLACK <span>FRIDAY</span></>}
       </span>
     </span>
   );
+  const saleText =
+    sale.minOrder > 0
+      ? sale.appliesTo === "order" ? "saleStripOrders" : "saleStrip"
+      : "saleStripAll";
   const saleStrip = (
-    <Link href="/shop" data-kv-chrome className="kv-bf-strip relative z-40 block">
+    <Link href="/shop" data-kv-chrome className={xmas ? "kv-bf-strip kv-xmas-strip relative z-40 block" : "kv-bf-strip relative z-40 block"}>
       <span className="kv-bf-strip-inner">
         {bfMark}
         <span className="kv-bf-strip-text">
@@ -126,9 +133,7 @@ export async function PromoBanner() {
             <circle cx="7.5" cy="8.5" r="1.4" />
           </svg>
           <span>
-            {sale.minOrder > 0
-              ? t.rich("saleStrip", { amount: `\u2066${amountOf(sale)}\u2069`, min: `\u2066₪${sale.minOrder}\u2069`, s: (c) => <span className="mx-1.5 opacity-50">{c}</span>, code: sale.code, c: (c) => <strong dir="ltr" className="latin tracking-wide text-[#ff4a4f]">{c}</strong> })
-              : t.rich("saleStripAll", { amount: `\u2066${amountOf(sale)}\u2069`, s: (c) => <span className="mx-1.5 opacity-50">{c}</span>, code: sale.code, c: (c) => <strong dir="ltr" className="latin tracking-wide text-[#ff4a4f]">{c}</strong> })}
+            {t.rich(saleText, { amount: `\u2066${amountOf(sale)}\u2069`, min: `\u2066₪${sale.minOrder}\u2069`, s: (c) => <span className="mx-1.5 opacity-50">{c}</span>, code: sale.code, c: (c) => <strong dir="ltr" className="latin tracking-wide kv-bf-strip-code">{c}</strong> })}
           </span>
           {/* owner 2026-11-23: time left until the sale ends */}
           <StripCountdown to={sale.endsAt} label={t("endsIn")} lang={locale} />

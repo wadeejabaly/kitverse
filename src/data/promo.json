@@ -1,16 +1,17 @@
 {
   "welcome": {
-    "code": "WELCOME30",
-    "kind": "fixed",
-    "value": 30,
-    "minOrder": 300
+    "code": "WELCOME10",
+    "kind": "percent",
+    "value": 10,
+    "minOrder": 0
   },
   "sale": {
-    "code": "BLACKFRIDAY15",
+    "code": "XMAS10",
     "kind": "percent",
-    "value": 15,
-    "minOrder": 0,
-    "startsAt": "2026-11-15T10:00:00+00:00",
-    "endsAt": "2026-11-30T22:00:00+00:00"
+    "value": 10,
+    "minOrder": 300,
+    "startsAt": "2026-12-20T11:31:20.107178+00:00",
+    "endsAt": "2026-12-25T22:00:00+00:00",
+    "appliesTo": "order"
   }
 }
