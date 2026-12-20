@@ -173,6 +173,7 @@
   },
   "common": {
     "addToCart": "أضف للسلة",
+    "addedToCart": "انضاف للسلة",
     "checkout": "إتمام الطلب",
     "continueShopping": "متابعة التسوّق",
     "viewAll": "عرض الكل",

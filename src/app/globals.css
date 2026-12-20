@@ -442,8 +442,34 @@ h2 {
   box-shadow: 0 18px 36px -14px rgb(31 92 255 / 0.8);
 }
 
+/* The press (owner request 2026-12-20): a quick squeeze and a darker blue, so a tap visibly lands -
+   on phones there is no hover, so this is the only feedback before the result. */
 .btn:active {
-  transform: translateY(0);
+  transform: scale(0.96);
+  background: #1849d6;
+  box-shadow: 0 6px 14px -8px rgb(31 92 255 / 0.7);
+  transition-duration: 60ms;
+}
+
+.btn-quiet:active {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Add to cart, once the line is in the cart: a pop and a tick (AddToCartButton). Two identical
+   animations so a second press restarts it. */
+.btn.btn-added {
+  background: #1849d6;
+}
+.btn-pop-a { animation: kv-btn-pop-a 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.btn-pop-b { animation: kv-btn-pop-b 420ms cubic-bezier(0.16, 1, 0.3, 1); }
+.btn-added .btn-tick { animation: kv-btn-tick 360ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes kv-btn-pop-a { 0% { transform: scale(0.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes kv-btn-pop-b { 0% { transform: scale(0.94); } 55% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes kv-btn-tick { 0% { transform: scale(0) rotate(-30deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .btn-pop-a, .btn-pop-b, .btn-added .btn-tick { animation: none; }
+  .btn:active { transform: none; }
 }
 
 .btn-quiet {

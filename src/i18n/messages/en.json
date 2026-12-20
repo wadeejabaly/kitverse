@@ -173,6 +173,7 @@
   },
   "common": {
     "addToCart": "Add to cart",
+    "addedToCart": "Added to cart",
     "checkout": "Checkout",
     "continueShopping": "Continue shopping",
     "viewAll": "View all",

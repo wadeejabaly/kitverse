@@ -12,6 +12,7 @@ import { useCart, MAX_QTY } from "@/components/cart/CartProvider";
 import { Figure, Price } from "@/components/shared/Money";
 import { NAME_NUMBER_MAX, sanitizeNameNumber } from "@/lib/product";
 import { useProductSleeve } from "@/components/product/ProductSleeveContext";
+import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { SizeHelper } from "@/components/product/SizeHelper";
 import { KidsSizeHelper } from "@/components/product/KidsSizeHelper";
 
@@ -121,6 +122,7 @@ export function ProductForm({
       ...(hasName ? { nameNumber: trimmedName } : {}),
     });
     setAdded(true);
+    return true;
   }
 
   return (
@@ -378,13 +380,7 @@ export function ProductForm({
             +
           </button>
         </div>
-        <button type="button" onClick={onAdd} className="btn grow">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-            <path d="M3.2 5.5h9.6l-.8 8.3H4z" strokeLinejoin="round" />
-            <path d="M6 7.2V4.8a2 2 0 0 1 4 0v2.4" strokeLinecap="round" />
-          </svg>
-          {tCommon("addToCart")}
-        </button>
+        <AddToCartButton onAdd={onAdd} className="grow" />
       </div>
 
       {/* The confirmation: a toast with the shirt, what was chosen and the

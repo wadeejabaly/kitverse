@@ -173,6 +173,7 @@
   },
   "common": {
     "addToCart": "הוספה לעגלה",
+    "addedToCart": "נוסף לעגלה",
     "checkout": "מעבר לתשלום",
     "continueShopping": "להמשך קנייה",
     "viewAll": "צפייה בהכול",

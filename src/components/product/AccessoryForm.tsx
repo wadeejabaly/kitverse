@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { useCart, MAX_QTY } from "@/components/cart/CartProvider";
 import { Figure, Price } from "@/components/shared/Money";
+import { AddToCartButton } from "@/components/product/AddToCartButton";
 import { phoneModelGroups } from "@/data/phone-models";
 
 /**
@@ -28,7 +29,6 @@ export function AccessoryForm({
   const modelGroups = phoneModelGroups(phoneModels);
   const phoneModel = modelGroups.length > 0;
   const t = useTranslations("accessories");
-  const tCommon = useTranslations("common");
   const { add } = useCart();
 
   const [qty, setQty] = useState(1);
@@ -45,10 +45,11 @@ export function AccessoryForm({
   function onAdd() {
     if (phoneModel && !model) {
       setMissing(true);
-      return;
+      return false;
     }
     add({ kind: "accessory", handle, qty, ...(phoneModel ? { model } : {}) });
     setAdded(true);
+    return true;
   }
 
   return (
@@ -108,9 +109,7 @@ export function AccessoryForm({
         </select>
       </div>
 
-      <button type="button" onClick={onAdd} className="btn w-full wide:w-auto">
-        {tCommon("addToCart")}
-      </button>
+      <AddToCartButton onAdd={onAdd} className="w-full wide:w-auto" />
 
       <p aria-live="polite" className="mt-3 min-h-6 text-sm text-ink-soft">
         {added ? (
