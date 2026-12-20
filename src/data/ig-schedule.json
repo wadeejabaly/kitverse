@@ -255,6 +255,19 @@
     "image": "/campaign/riddle/dec15-answer-anelka-ar.jpg"
   },
   {
+    "id": "dec20-xmas-post",
+    "at": "2026-12-20T13:50:00+02:00",
+    "kind": "post",
+    "image": "/campaign/daily/dec20-xmas-post.jpg",
+    "caption": "عيد ميلاد مجيد 🎄✨\nخصم 10% على الطلبات من 300₪ وما فوق (بدون التوصيل)\n\n🏷️ الكود XMAS10 · بالموقع بس · لحد 25.12\n💵 الدفع عند الاستلام · 🚚 توصيل لكل البلاد\n🛒 الرابط بالبايو · kitversejerseys.com\n➕ تابعونا لأحلى القمصان\n#kitverse #قمصان_كرة_قدم #كريسماس #عيد_الميلاد #christmas #ريال_مدريد #برشلونة #ليفربول"
+  },
+  {
+    "id": "dec20-xmas-story",
+    "at": "2026-12-20T13:50:00+02:00",
+    "kind": "story",
+    "image": "/campaign/daily/dec20-xmas-story.jpg"
+  },
+  {
     "id": "riddle-20261221-ar",
     "at": "2026-12-21T19:00:00+02:00",
     "kind": "story",

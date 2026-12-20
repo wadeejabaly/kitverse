@@ -123,9 +123,10 @@ export const mediaSync = inngest.createFunction(
  * Publish the scheduled Instagram posts/stories that are due (src/lib/channels/ig-publish.ts).
  * Owner 2026-12-20 (cutting the Vercel bill): only on Mondays and Tuesdays, once an hour on the hour
  * (Israel time) - the riddle posts Monday 19:00, its answer Tuesday 19:00. It was every 5 min, every day.
+ * Sundays added the same day so the Christmas post/story could go out right away.
  */
 export const igAutopost = inngest.createFunction(
-  { id: "instagram-autopost", triggers: [{ cron: "TZ=Asia/Jerusalem 0 * * * 1,2" }], concurrency: [{ limit: 1 }] },
+  { id: "instagram-autopost", triggers: [{ cron: "TZ=Asia/Jerusalem 0 * * * 0,1,2" }], concurrency: [{ limit: 1 }] },
   async ({ step }) => step.run("publish-due", () => runScheduledPosts()),
 );
 
