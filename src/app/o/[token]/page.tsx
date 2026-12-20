@@ -62,7 +62,7 @@ export default async function OrderPage({ params, searchParams }: PageProps<"/o/
       const a = getAccessory(x.handle);
       const team = a ? (lang === "ar" ? a.teamAr : lang === "he" ? a.teamHe || a.team : a.team) : "";
       const variant = a ? (lang === "ar" ? a.variantAr : lang === "he" ? a.variantHe || a.variant : a.variant) : null;
-      const name = a ? (x.category === "scarf" ? `${t.scarf} ${team}${variant ? ` · ${variant}` : ""}` : x.category === "phone_case" ? `${t.phoneCase} ${team}${variant ? ` · ${variant}` : ""}${x.model ? ` · ${x.model}` : ""}` : `${t.keychain} ${team}`) : x.title;
+      const name = a ? (x.category === "scarf" ? `${t.scarf} ${team}${variant ? ` · ${variant}` : ""}` : x.category === "phone_case" ? `${t.phoneCase} ${team}${variant ? ` · ${variant}` : ""}${x.model ? ` · ${x.model}` : ""}` : x.category === "jacket" ? `${t.jacket} ${team}${variant ? ` · ${variant}` : ""}${x.model ? ` · ${x.model}` : ""}` : `${t.keychain} ${team}`) : x.title;
       return { ...x, name, image: a?.image ?? null };
     });
   // owner 2026-11-22: a Hebrew (or English) order page is all in that language - the stored quote's

@@ -129,7 +129,7 @@ export interface AccessoryCartItem {
   qty: number; // 1..10
   /** Fan bundle slug when added as part of a fan bundle (owner 2026-11-15). */
   bundle?: string;
-  /** Phone cases (owner 2026-11-16): the phone model, one of src/data/phone-models.ts. */
+  /** Phone cases (owner 2026-11-16): the phone model, one of src/data/phone-models.ts. Jackets (2026-12-20): the size, one of JACKET_SIZES. */
   model?: string;
 }
 
@@ -141,7 +141,7 @@ export interface AccessoryCartItem {
  */
 export type CartItem = JerseyCartItem | AccessoryCartItem;
 
-export type AccessoryCategory = "keychain" | "scarf" | "phone_case";
+export type AccessoryCategory = "keychain" | "scarf" | "phone_case" | "jacket";
 
 /**
  * A non-jersey product (2026-10-25). Intentionally a separate, much simpler
@@ -170,4 +170,8 @@ export interface Accessory {
   phoneModels?: string;
   /** Extra photos under the main one (phone cases). */
   gallery?: string[];
+  /** Jackets (owner 2026-12-20): sold by size - the shopper must pick one of these (src/data/accessory-options.ts). */
+  sizes?: string[];
+  /** The crossed-out "was" price shown next to the price (jackets: 289), from the price list's add-on `compare_at`. */
+  compareAt?: number;
 }

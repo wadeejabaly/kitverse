@@ -29,6 +29,7 @@ const LOCAL: Field[] = [
   { key: "scarf", label: "Scarf" },
   { key: "keychain", label: "Keychain" },
   { key: "phoneCase", label: "Phone case" },
+  { key: "jacket", label: "Jacket" },
 ];
 
 const METHOD_NAMES: Record<(typeof PAY_METHODS)[number], string> = {

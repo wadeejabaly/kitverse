@@ -10,9 +10,8 @@ import { phoneModelGroups } from "@/data/phone-models";
 
 /**
  * The accessory buy box — the keychain-shaped sibling of <ProductForm/>.
- * Deliberately much shorter: an accessory has one flat price and nothing to
- * configure (no size, no version, no patch), so the only control is how
- * many. Same confirmation pattern as the jersey form (a self-clearing
+ * Deliberately much shorter: an accessory has one flat price and at most one
+ * choice (a phone case's phone model, a jacket's size), plus how many. Same confirmation pattern as the jersey form (a self-clearing
  * "Added ✓" message with a link to the cart) so the two buy boxes feel like
  * one system even though this one has far less in it.
  */
@@ -20,11 +19,17 @@ export function AccessoryForm({
   handle,
   price,
   phoneModels,
+  sizes,
+  compareAt,
 }: {
   handle: string;
   price: number;
   /** Phone cases (owner 2026-11-16): the case's phone-model list; the shopper must pick one before adding. */
   phoneModels?: string;
+  /** Jackets (owner 2026-12-20): the sizes on offer; the shopper must pick one before adding. */
+  sizes?: string[];
+  /** The crossed-out "was" price (jackets 289). */
+  compareAt?: number;
 }) {
   const modelGroups = phoneModelGroups(phoneModels);
   const phoneModel = modelGroups.length > 0;
@@ -35,6 +40,8 @@ export function AccessoryForm({
   const [added, setAdded] = useState(false);
   const [model, setModel] = useState("");
   const [missing, setMissing] = useState(false);
+  const [size, setSize] = useState("");
+  const sized = !phoneModel && (sizes?.length ?? 0) > 0;
 
   useEffect(() => {
     if (!added) return;
@@ -43,11 +50,11 @@ export function AccessoryForm({
   }, [added]);
 
   function onAdd() {
-    if (phoneModel && !model) {
+    if ((phoneModel && !model) || (sized && !size)) {
       setMissing(true);
       return false;
     }
-    add({ kind: "accessory", handle, qty, ...(phoneModel ? { model } : {}) });
+    add({ kind: "accessory", handle, qty, ...(phoneModel ? { model } : sized ? { model: size } : {}) });
     setAdded(true);
     return true;
   }
@@ -56,7 +63,42 @@ export function AccessoryForm({
     <div>
       <p className="mb-7 flex items-baseline gap-3 text-xl text-accent">
         <Price value={price} />
+        {compareAt && compareAt > price ? (
+          <>
+            <s className="text-base text-ink-soft" aria-label={t("wasPrice")}>
+              <Price value={compareAt} />
+            </s>
+            <span className="rounded-[6px] bg-[#e5121b] px-2 py-0.5 text-[12px] font-bold text-white">
+              {t("saveAmount", { amount: String(Math.round(compareAt - price)) })}
+            </span>
+          </>
+        ) : null}
       </p>
+
+      {sized ? (
+        <div className="mb-7">
+          <p id="accessory-size-label" className="mono-eyebrow mb-2.5 block text-ink-soft">
+            {t("size")}
+          </p>
+          <div role="group" aria-labelledby="accessory-size-label" className="flex flex-wrap gap-2" dir="ltr">
+            {sizes!.map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={size === option}
+                onClick={() => {
+                  setSize(option);
+                  setMissing(false);
+                }}
+                className="kv-opt latin"
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          {missing && !size ? <p className="mt-2 text-sm text-[#d33]">{t("sizeMissing")}</p> : null}
+        </div>
+      ) : null}
 
       {phoneModel ? (
         <div className="mb-7">

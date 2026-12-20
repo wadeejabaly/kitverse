@@ -1,6 +1,6 @@
 import accessoriesData from "./accessories.json";
 import { slugify } from "./slug";
-import { accessoryListPrice } from "./pricing";
+import { accessoryCompareAt, accessoryListPrice } from "./pricing";
 import type { Accessory } from "./types";
 
 /**
@@ -28,7 +28,10 @@ import type { Accessory } from "./types";
 // Owner request 2026-11-10 (accessories really sold online): the price is the price list's add-on
 // for the category ('keychain', 'scarf' - edited in admin Pricing), the same number the server
 // charges; the JSON's own `price` is only a fallback for a category the price list doesn't have.
-const accessories: Accessory[] = (accessoriesData.accessories as Accessory[]).map((a) => ({ ...a, price: accessoryListPrice(a.category) ?? a.price }));
+const accessories: Accessory[] = (accessoriesData.accessories as Accessory[]).map((a) => {
+  const compareAt = accessoryCompareAt(a.category);
+  return { ...a, price: accessoryListPrice(a.category) ?? a.price, ...(compareAt ? { compareAt } : {}) };
+});
 
 /** Every visible accessory, regardless of category. */
 export function getVisibleAccessories(): Accessory[] {
@@ -45,7 +48,7 @@ export function getOrderableAccessories(): Accessory[] {
   return getVisibleAccessories().filter(isInStock);
 }
 
-/** Every visible accessory in one category ("keychain", "scarf" or "phone_case"). */
+/** Every visible accessory in one category ("keychain", "scarf", "phone_case" or "jacket"). */
 export function accessoriesByCategory(category: Accessory["category"]): Accessory[] {
   // in-stock first (stable), so out-of-stock designs sit at the end of the grid
   const list = getVisibleAccessories().filter((a) => a.category === category);
@@ -65,6 +68,7 @@ export function keychainForTeam(teamSlug: string): Accessory | undefined {
 /** The page an accessory lives on: keychains by team slug, scarves by their own handle (a team has several). */
 export function accessoryHref(a: { category: string; handle: string; team: string }): string {
   if (a.category === "phone_case") return `/accessories/phone-cases/${a.handle}`;
+  if (a.category === "jacket") return `/jackets/${a.handle}`;
   return a.category === "scarf" ? `/accessories/scarves/${a.handle}` : `/accessories/keychains/${slugify(a.team)}`;
 }
 

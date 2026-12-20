@@ -7,7 +7,7 @@ import { orderLink, orderToken } from "./link";
 import type { CreateOrderRequest } from "../checkout";
 import { getProduct as getStoreProduct } from "@/data/catalog";
 import { getAccessory, isInStock } from "@/data/accessories";
-import { isPhoneModel, needsPhoneModel } from "@/data/phone-models";
+import { isValidOption, needsOption } from "@/data/accessory-options";
 import { completeBundles } from "@/data/bundles";
 import { KIDS_KIT_FLAG, isOutOfStock } from "@/lib/catalog/stock";
 import { KIDS_SIZES, SIZES } from "@/data/pricing";
@@ -95,10 +95,11 @@ export async function prepareOrder(req: CreateOrderRequest, opts: { claimCodes: 
   const accessoryQty = new Map<string, { handle: string; bundle: string | null; model: string | null; qty: number }>();
   for (const a of req.accessories ?? []) {
     const bundle = bundleOf(a.bundle);
-    // phone cases (owner 2026-11-16): the model must be one we offer; other accessories never carry one
+    // phone cases (owner 2026-11-16) carry a phone model, jackets (2026-12-20) a size: it must be one we
+    // offer; other accessories never carry one
     const acc = getAccessory(a.handle);
-    const needsModel = needsPhoneModel(acc?.category);
-    if (needsModel && !isPhoneModel(a.model, acc?.phoneModels)) return { ok: false, code: "invalid_request", detail: "phone model missing" };
+    const needsModel = needsOption(acc);
+    if (needsModel && !isValidOption(acc, a.model)) return { ok: false, code: "invalid_request", detail: acc?.category === "phone_case" ? "phone model missing" : "size missing" };
     const model = needsModel ? a.model! : null;
     const key = `${a.handle}|${bundle ?? ""}|${model ?? ""}`;
     const prev = accessoryQty.get(key);
@@ -158,7 +159,9 @@ export async function prepareOrder(req: CreateOrderRequest, opts: { claimCodes: 
     if (accessories.length) {
       must(await db().from("order_accessories").insert(accessories.map(({ a, handle, qty, bundle, model }) => ({
         order_id: order.id, handle, category: a!.category, qty, bundle, model,
-        title: `${a!.team} ${a!.category === "scarf" ? "Scarf" : a!.category === "phone_case" ? "Phone Case" : "Keychain"}${a!.variant ? ` - ${a!.variant}` : ""}${model ? ` - ${model}` : ""}`,
+        title: a!.category === "jacket"
+          ? `${a!.team} ${a!.variant ? `${a!.variant} ` : ""}Jacket${model ? ` - ${model}` : ""}`
+          : `${a!.team} ${a!.category === "scarf" ? "Scarf" : a!.category === "phone_case" ? "Phone Case" : "Keychain"}${a!.variant ? ` - ${a!.variant}` : ""}${model ? ` - ${model}` : ""}`,
       }))).select("id"), "web accessories");
     }
     let q = await requote(order);

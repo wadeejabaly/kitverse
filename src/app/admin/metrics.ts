@@ -117,7 +117,7 @@ export async function productSales(saleIds: string[]) {
     byCategory.set(cat, (byCategory.get(cat) ?? 0) + l.qty);
   }
   for (const a of acc) {
-    const label = a.category === "scarf" ? "Scarves" : a.category === "phone_case" ? "Phone cases" : "Keychains";
+    const label = a.category === "scarf" ? "Scarves" : a.category === "phone_case" ? "Phone cases" : a.category === "jacket" ? "Jackets" : "Keychains";
     byCategory.set(label, (byCategory.get(label) ?? 0) + a.qty);
   }
   return {

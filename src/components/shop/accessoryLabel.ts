@@ -13,5 +13,9 @@ export function accessoryLabel(t: T, a: Labelled, locale: string): string {
     const variant = accessoryVariant(a, locale);
     return t("phoneCaseTitle", { team, variant: variant ?? "" });
   }
+  if (a.category === "jacket") {
+    const variant = accessoryVariant(a, locale);
+    return variant ? t("jacketTitle", { team, variant }) : t("jacketTitleOnly", { team });
+  }
   return t("keychainTitle", { team });
 }

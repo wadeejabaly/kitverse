@@ -8,7 +8,7 @@ import { pairedActive, pairedCount, type PairedPrice } from "@/lib/pricing/paire
  * database by scripts/export-store-catalog.ts), so the website and the Instagram bot always quote
  * the same prices. The server re-prices every order with src/lib/pricing/engine.ts.
  */
-type PL = { groups: { id: string; price: number }[]; addons: { id: string; price: number; price_tiers?: number[]; paired_price?: PairedPrice }[]; delivery: { zones: { id: string; fee: number; name_ar: string }[] }; payment?: { paypal_fee_pct?: number } };
+type PL = { groups: { id: string; price: number }[]; addons: { id: string; price: number; price_tiers?: number[]; paired_price?: PairedPrice; compare_at?: number }[]; delivery: { zones: { id: string; fee: number; name_ar: string }[] }; payment?: { paypal_fee_pct?: number } };
 const pl = priceList as unknown as PL;
 const groupPrice = (id: string) => pl.groups.find((g) => g.id === id)?.price ?? 0;
 const addonPrice = (id: string) => pl.addons.find((a) => a.id === id)?.price ?? 0;
@@ -375,6 +375,12 @@ export function giftBoxTotalFor(qty: number): number {
 export function accessoryListPrice(category: string): number | null {
   const a = pl.addons.find((x) => x.id === category);
   return a ? a.price : null;
+}
+
+/** The crossed-out "was" price for an accessory category (jackets 289, owner 2026-12-20), when the price list has one above the price. */
+export function accessoryCompareAt(category: string): number | null {
+  const a = pl.addons.find((x) => x.id === category);
+  return a?.compare_at && a.compare_at > a.price ? a.compare_at : null;
 }
 
 /** An accessory's price inside a fan bundle (owner request 2026-11-15: keychain 15, scarf 45), else its list price. */

@@ -50,7 +50,14 @@ export function AccessoryCard({
         <h3 className="kv-pcard-title">{label}</h3>
         <div className="kv-pcard-foot">
           {inStock ? (
-            <Price value={accessory.price} className="kv-pcard-price" />
+            <span className="flex items-baseline gap-2">
+              <Price value={accessory.price} className="kv-pcard-price" />
+              {accessory.compareAt && accessory.compareAt > accessory.price ? (
+                <s className="text-[13px] text-ink-soft">
+                  <Price value={accessory.compareAt} />
+                </s>
+              ) : null}
+            </span>
           ) : (
             <span className="mono-eyebrow text-ink-soft">{tCommon("outOfStock")}</span>
           )}

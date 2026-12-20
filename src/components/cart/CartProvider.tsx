@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { ALL_SIZES, GIFT_BOX_MAX_QTY, SLEEVES, VERSIONS } from "@/data/pricing";
-import { isPhoneModel } from "@/data/phone-models";
+import { isAnyOption } from "@/data/accessory-options";
 import type { AccessoryCartItem, CartItem, JerseyCartItem, PatchId, Sleeve, Size, Version } from "@/data/types";
 import { NAME_NUMBER_MAX, sanitizeNameNumber } from "@/lib/product";
 import { PATCHES } from "@/lib/orders/rules";
@@ -136,7 +136,7 @@ function parseAccessoryEntry(value: Record<string, unknown>): AccessoryCartItem 
   if (typeof value.handle !== "string" || value.handle === "") return null;
   const qtyRaw = typeof value.qty === "number" ? Math.floor(value.qty) : 1;
   const qty = Math.min(MAX_QTY, Math.max(1, qtyRaw));
-  return { kind: "accessory", handle: value.handle, qty, ...(typeof value.bundle === "string" && /^[a-z0-9-]{1,60}$/.test(value.bundle) ? { bundle: value.bundle } : {}), ...(isPhoneModel(value.model) ? { model: value.model } : {}) };
+  return { kind: "accessory", handle: value.handle, qty, ...(typeof value.bundle === "string" && /^[a-z0-9-]{1,60}$/.test(value.bundle) ? { bundle: value.bundle } : {}), ...(isAnyOption(value.model) ? { model: value.model } : {}) };
 }
 
 /**

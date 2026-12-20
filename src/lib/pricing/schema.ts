@@ -29,6 +29,8 @@ export const Addon = z.object({
   team_id: z.string().optional(),   // team-specific add-ons (gift boxes)
   /** Price of one unit bought inside a complete fan bundle (owner request 2026-11-15: keychain 15, scarf 45). */
   bundle_price: z.number().nonnegative().optional(),
+  /** Display only: the crossed-out "was" price next to `price` (jackets 289 -> 220, owner 2026-12-20). Never charged. */
+  compare_at: z.number().nonnegative().optional(),
   /**
    * Tiered per-unit pricing (owner decision 2026-10-26, the patch picker
    * ask): when set, the Nth unit of this addon on one line costs

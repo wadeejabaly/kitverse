@@ -771,6 +771,29 @@
       "variantAr": "رقم 10 · أبيض",
       "variantHe": "מספר 10 · לבן",
       "phoneModels": "barcelona"
+    },
+    {
+      "handle": "jacket-spain-2026-27-away-anthem",
+      "category": "jacket",
+      "team": "Spain",
+      "teamAr": "إسبانيا",
+      "teamHe": "ספרד",
+      "price": 220,
+      "image": "/products/accessories/jacket-spain-2026-27-away-anthem.jpg",
+      "visible": true,
+      "variant": "Away Anthem",
+      "variantAr": "أنثم الاحتياطي",
+      "variantHe": "אנתם חוץ",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL",
+        "XXL"
+      ],
+      "gallery": [
+        "/products/accessories/jacket-spain-2026-27-away-anthem-model.jpg"
+      ]
     }
   ]
 }

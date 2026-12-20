@@ -83,6 +83,15 @@
       "source": "website",
       "name_ar": "كفر موبايل",
       "name_en": "Phone case"
+    },
+    {
+      "id": "jacket",
+      "per": "order",
+      "price": 220,
+      "source": "website",
+      "name_ar": "جاكيت",
+      "name_en": "Jacket",
+      "compare_at": 289
     }
   ],
   "groups": [

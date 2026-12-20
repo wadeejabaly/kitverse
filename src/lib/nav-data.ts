@@ -1,3 +1,4 @@
+import { accessoriesByCategory } from "@/data/accessories";
 import { byKind, getLeagues, getTeams, getVisibleProducts, kitProducts, retroProducts, type Team } from "@/data/catalog";
 import { slugify } from "@/data/slug";
 import type { Product } from "@/data/types";
@@ -124,6 +125,7 @@ export interface NavLabels {
   allNationalTeams: string; allClassics: string; classicsByLeague: string; classicsTeams: string; allAccessories: string;
   keychains: string; scarves: string; phoneCases?: string; bundles: string; sizeGuide: string; trackOrder: string; about: string; contact: string;
   kits: string; fullKits: string; kidsKits: string;
+  jackets?: string;
 }
 
 /** The six header entries in the owner's order: Shop, National teams, Classics, Leagues, Accessories, More. */
@@ -156,6 +158,8 @@ export function buildNav(locale: string, t: NavLabels): NavEntry[] {
       panel: { layout: "mega", columns: leagues },
     },
     ...kitsEntry,
+    // Jackets (owner request 2026-12-20): its own entry once a jacket is on the site
+    ...(t.jackets && accessoriesByCategory("jacket").length ? [{ id: "jackets", label: t.jackets, href: "/jackets", match: ["/jackets"] }] : []),
     {
       id: "accessories", label: t.accessories, href: "/accessories", match: ["/accessories"],
       panel: {
