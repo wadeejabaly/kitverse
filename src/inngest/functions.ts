@@ -119,9 +119,13 @@ export const mediaSync = inngest.createFunction(
 // existing products and their supplier_album_ids (still used to order
 // stock, see src/lib/orders/admin.ts) are untouched.
 
-/** Every 5 min: publish the scheduled Instagram posts/stories that are due (src/lib/channels/ig-publish.ts). */
+/**
+ * Publish the scheduled Instagram posts/stories that are due (src/lib/channels/ig-publish.ts).
+ * Owner 2026-12-20 (cutting the Vercel bill): only on Mondays and Tuesdays, once an hour on the hour
+ * (Israel time) - the riddle posts Monday 19:00, its answer Tuesday 19:00. It was every 5 min, every day.
+ */
 export const igAutopost = inngest.createFunction(
-  { id: "instagram-autopost", triggers: [{ cron: "*/5 * * * *" }], concurrency: [{ limit: 1 }] },
+  { id: "instagram-autopost", triggers: [{ cron: "TZ=Asia/Jerusalem 0 * * * 1,2" }], concurrency: [{ limit: 1 }] },
   async ({ step }) => step.run("publish-due", () => runScheduledPosts()),
 );
 
@@ -134,4 +138,8 @@ export const shipmentTracking = inngest.createFunction(
   async ({ step }) => step.run("sync", () => syncOpenShipments()),
 );
 
-export const functions = [conversationTurn, quoteFollowup, approvalDecided, approvalReminder, spendWatch, mediaSync, igAutopost, shipmentTracking];
+// Owner 2026-12-20 (cutting the Vercel bill): spend-watch, instagram-media-sync and shipment-tracking are
+// switched OFF - left out of this list, so Inngest stops running them after the next sync. The code stays;
+// put a name back here to turn it on again. Orders still move on for the customer by the day-based
+// timeline (src/lib/orders/customer-stage.ts) and the statuses the owner sets by hand, without tracking.
+export const functions = [conversationTurn, quoteFollowup, approvalDecided, approvalReminder, igAutopost];
