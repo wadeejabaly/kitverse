@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ADDONS, GIFT_BOX_PRICE, patchesTotal, priceFor, round2 } from "@/data/pricing";
+import { ADDONS, GIFT_BOX_PRICE, isRetroSeason, patchesTotal, priceFor, round2 } from "@/data/pricing";
 import { patchPieces } from "@/lib/patch-limits";
 import { useCart } from "@/components/cart/CartProvider";
 import { Figure, Price } from "@/components/shared/Money";
@@ -23,9 +23,11 @@ export interface PickableShirt extends BundleShirt {
 interface Slot {
   shirt: PickableShirt | null;
   choice: ShirtChoice;
+  /** fan / player - only chosen per shirt in a pair bundle; the discounted bundles are player only */
+  version: "fan" | "player";
 }
 
-const EMPTY: Slot = { shirt: null, choice: START };
+const EMPTY: Slot = { shirt: null, choice: START, version: BUNDLE_VERSION };
 
 /**
  * "Build your own bundle" (owner request 2026-11-17): any 3 current-season shirts from any teams, player
@@ -34,14 +36,31 @@ const EMPTY: Slot = { shirt: null, choice: START };
  * "custom-<id>" slug; the cart, checkout and the server keep the bundle prices only while all three are
  * there (completeBundles in src/data/bundle-defs.ts).
  */
-export function CustomBundleForm({ shirts, bundleTitle }: { shirts: PickableShirt[]; bundleTitle: string }) {
+export function CustomBundleForm({
+  shirts, bundleTitle, size = CUSTOM_BUNDLE_SIZE, initial, discount = true,
+}: {
+  shirts: PickableShirt[];
+  bundleTitle: string;
+  /** how many shirts (3 for "build your own", 2 for a pair bundle) */
+  size?: number;
+  /** shirts the slots start with (pair bundles, owner 2026-12-20) - each can still be swapped */
+  initial?: PickableShirt[];
+  /**
+   * false = a pair bundle (owner 2026-12-20: "don't do any discounts on the bundle"): every shirt at its
+   * normal price, fan or player picked per shirt, and the lines go into the cart as ordinary shirts
+   * (no bundle tag), so the cart, checkout and server price them exactly like single shirts.
+   */
+  discount?: boolean;
+}) {
   const t = useTranslations("bundle");
   const tp = useTranslations("product");
   const tCommon = useTranslations("common");
   const { add, giftBoxes, setGiftBoxes, count: cartCount } = useCart();
-  const [slots, setSlots] = useState<Slot[]>(() => Array.from({ length: CUSTOM_BUNDLE_SIZE }, () => EMPTY));
+  // a pair bundle starts on the fan version (like a single shirt's page); the discounted bundles are player only
+  const blank: Slot = discount ? EMPTY : { ...EMPTY, version: "fan" };
+  const [slots, setSlots] = useState<Slot[]>(() => Array.from({ length: size }, (_, i) => (initial?.[i] ? { ...blank, shirt: initial[i] } : blank)));
   const [picking, setPicking] = useState<number | null>(null);
-  const [giftBox, setGiftBox] = useState(true);
+  const [giftBox, setGiftBox] = useState(discount); // a pair bundle starts without the paid gift box
   const [added, setAdded] = useState(false);
 
   // "?first=<handle>" (from a shirt page's teaser): start with that shirt in slot 1
@@ -62,10 +81,11 @@ export function CustomBundleForm({ shirts, bundleTitle }: { shirts: PickableShir
   const priced = slots.map((s) => {
     if (!s.shirt) return null;
     const name = s.choice.personalise ? sanitizeNameNumber(s.choice.nameNumber).trim() : "";
-    const extras = (name ? ADDONS.nameNumber : 0) + patchesTotal(patchPieces(s.choice.patches, false));
+    const extras = (name ? ADDONS.nameNumber : 0) + patchesTotal(patchPieces(s.choice.patches, isRetroSeason(s.shirt.season)));
+    const version = discount ? BUNDLE_VERSION : s.version;
     return {
-      price: round2(priceFor(s.shirt.season, s.choice.size, BUNDLE_VERSION, s.choice.sleeve, undefined, true) + extras),
-      normal: round2(priceFor(s.shirt.season, s.choice.size, BUNDLE_VERSION, s.choice.sleeve) + extras),
+      price: round2(priceFor(s.shirt.season, s.choice.size, version, s.choice.sleeve, undefined, discount) + extras),
+      normal: round2(priceFor(s.shirt.season, s.choice.size, version, s.choice.sleeve) + extras),
     };
   });
   const ready = slots.every((s) => s.shirt);
@@ -75,19 +95,19 @@ export function CustomBundleForm({ shirts, bundleTitle }: { shirts: PickableShir
 
   function onAdd() {
     if (!ready) return;
-    const slug = newCustomBundleSlug();
+    const slug = discount ? newCustomBundleSlug() : null;
     for (const s of slots) {
       const name = s.choice.personalise ? sanitizeNameNumber(s.choice.nameNumber).trim() : "";
       add({
         kind: "jersey",
         handle: s.shirt!.handle,
         size: s.choice.size,
-        version: BUNDLE_VERSION,
+        version: discount ? BUNDLE_VERSION : s.version,
         sleeve: s.choice.sleeve,
         patches: s.choice.patches,
         qty: 1,
         ...(name ? { nameNumber: name } : {}),
-        bundle: slug,
+        ...(slug ? { bundle: slug } : {}),
       });
     }
     if (giftBox) setGiftBoxes(giftBoxes + 1);
@@ -118,8 +138,10 @@ export function CustomBundleForm({ shirts, bundleTitle }: { shirts: PickableShir
                   onChange={(patch) => update(i, { choice: { ...s.choice, ...patch } })}
                   t={t}
                   tp={tp}
-                  version={BUNDLE_VERSION}
+                  version={discount ? BUNDLE_VERSION : s.version}
                   label={s.shirt.title}
+                  bundlePrice={discount}
+                  {...(discount ? {} : { onVersion: (v: "fan" | "player") => update(i, { version: v }) })}
                 />
               </div>
             ) : (

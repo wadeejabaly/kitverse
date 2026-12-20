@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
-import { availableBundles, availableFanBundles, customBundleShirts, BUNDLE_VERSION } from "@/data/bundles";
+import { availableBundles, availableFanBundles, availablePairBundles, customBundleShirts, BUNDLE_VERSION } from "@/data/bundles";
 import { accessoryBundlePrice, accessoryListPrice, priceFor } from "@/data/pricing";
 import { PageLede, Wrap } from "@/components/shared/PageLede";
 import { Price } from "@/components/shared/Money";
@@ -23,6 +23,7 @@ export default async function BundlesPage({ params }: { params: Promise<{ locale
   const bundles = availableBundles();
   const fanBundles = availableFanBundles();
   const custom = customBundleShirts();
+  const pairs = availablePairBundles();
   // the tile shows a few eye-catching home shirts first: Real Madrid, Barcelona, Manchester United
   const TOP = ["real-madrid", "barcelona", "arsenal"];
   const rank = (p: (typeof custom)[number]) => (TOP.includes(p.team) && p.kit === "Home" ? TOP.indexOf(p.team) : 99);
@@ -54,6 +55,27 @@ export default async function BundlesPage({ params }: { params: Promise<{ locale
           </span>
         </Link>
       ) : null}
+      {/* Pair bundles (owner request 2026-12-20): two shirts, each editable and swappable, normal prices */}
+      {pairs.map(({ bundle, products }) => (
+        <Link key={bundle.slug} href={`/bundles/${bundle.slug}`} className="kv-pcard group mt-6 grid items-center gap-0 sm:grid-cols-[1.2fr_1fr]">
+          <span className="kv-pcard-media">
+            <span className="grid w-full grid-cols-2 items-center gap-2 px-4">
+              {products.map((p) => (
+                <Image key={p.handle} src={p.image} alt="" width={300} height={300} sizes="(max-width: 640px) 45vw, 25vw"
+                  className="h-auto w-full mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.04]" />
+              ))}
+            </span>
+          </span>
+          <span className="kv-pcard-body">
+            <span className="kv-pcard-team">{t("twoShirts")} · {t("swapAny")}</span>
+            <span className="kv-pcard-title text-[20px]">{t("pairTitle", { team: bundleTeam(products[0], locale) })}</span>
+            <span className="text-[14px] text-ink-soft">{t("pairIntro")}</span>
+            <span className="kv-pcard-price">
+              {t("fromLabel")} <Price value={products.reduce((n, p) => n + priceFor(p.season, "M", "fan"), 0)} />
+            </span>
+          </span>
+        </Link>
+      ))}
       {/* Fan bundles (owner request 2026-11-15): shirt + keychain + scarf, with the saving */}
       {fanBundles.length ? (
         <>

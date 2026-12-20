@@ -1070,7 +1070,14 @@
     "customCardTitle": "Build your own bundle",
     "customCardBody": "Any 3 shirts, any teams",
     "fromLabel": "From",
-    "customTeaser": "Add 2 more shirts from any teams, at the bundle price"
+    "customTeaser": "Add 2 more shirts from any teams, at the bundle price",
+    "pairTitle": "{team} pair: classic + new",
+    "pairIntro": "Two shirts in one go. Pick each one's size, fan or player, sleeve, name and number and patches - and if you'd rather have a different shirt, swap it for any shirt on the site.",
+    "pairStep1": "Set up each shirt the way you want it.",
+    "pairStep2": "Want another shirt instead? Tap \"Change shirt\" and pick any one.",
+    "twoShirts": "2 shirts",
+    "swapAny": "Swap for any shirt",
+    "pairFrom": "Both shirts from"
   },
   "kits": {
     "eyebrow": "Full kits",

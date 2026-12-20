@@ -60,6 +60,40 @@ export function availableFanBundles() {
   return FAN_BUNDLES.map((b) => fanBundleWithProducts(b.slug)).filter((b): b is NonNullable<typeof b> => !!b);
 }
 
+/**
+ * Pair bundles (owner request 2026-12-20): two named shirts on one page - first one: Barcelona 2010/11
+ * retro home + Barcelona 2026/27 home - each customised on its own (size, fan/player, sleeve, name +
+ * number, patches) and each swappable for any other shirt on the site. NO discount (owner: "don't do
+ * any discounts on the bundle"): the shirts go into the cart as ordinary lines at their normal prices,
+ * so nothing on the server changes. The page hides itself if either starting shirt is off the site.
+ */
+export interface PairBundle {
+  slug: string;
+  /** team slug for the title, same as the /shop/<team> pages */
+  team: string;
+  handles: [string, string];
+}
+export const PAIR_BUNDLES: PairBundle[] = [
+  { slug: "barcelona-classic-and-new", team: "barcelona", handles: ["barcelona-2010-retro-home-shirt", "barcelona-2026-27-home-shirt"] },
+];
+
+/** A shirt a pair bundle may swap in: any shirt on sale (retro included), not a kit. */
+export function pairBundleShirts(): Product[] {
+  return getVisibleProducts().filter((p) => p.inStock !== false);
+}
+
+export function pairBundleWithProducts(slug: string): { bundle: PairBundle; products: Product[] } | null {
+  const bundle = PAIR_BUNDLES.find((b) => b.slug === slug);
+  if (!bundle) return null;
+  const products = bundle.handles.map((h) => getProduct(h));
+  if (products.some((p) => !p || !p.visible || p.inStock === false || p.set)) return null;
+  return { bundle, products: products as Product[] };
+}
+
+export function availablePairBundles() {
+  return PAIR_BUNDLES.map((b) => pairBundleWithProducts(b.slug)).filter((b): b is NonNullable<typeof b> => !!b);
+}
+
 /** The server's check: accessory team/category from the accessories file. */
 export function completeBundles(
   items: { handle: string; version: string; qty: number; bundle?: string | null }[],

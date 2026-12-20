@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { ADDONS, GIFT_BOX_PRICE, SIZES, SLEEVES, patchPrice, patchesTotal, priceFor, round2, sizeSurcharge } from "@/data/pricing";
+import { ADDONS, GIFT_BOX_PRICE, SIZES, SLEEVES, VERSIONS, isRetroSeason, patchPrice, patchesTotal, priceFor, round2, sizeSurcharge } from "@/data/pricing";
 import { CHEST_PATCHES, patchPieces, sleevePatches, togglePatchIn } from "@/lib/patch-limits";
 import type { Kind, PatchId, Size, Sleeve } from "@/data/types";
 import { maxPatchesFor, patchOptionsFor } from "@/data/patches";
@@ -209,14 +209,19 @@ export function SaveNote({ save, full, t }: { save: number; full: number; t: T }
 }
 
 export function ShirtCard({
-  shirt, index, choice, unitPrice, leagueName, onChange, t, tp, version = BUNDLE_VERSION, label,
+  shirt, index, choice, unitPrice, leagueName, onChange, t, tp, version = BUNDLE_VERSION, label, onVersion, bundlePrice = true,
 }: {
   shirt: BundleShirt; index: number; choice: ShirtChoice; unitPrice: number; leagueName: string | null;
   onChange: (patch: Partial<ShirtChoice>) => void; t: T; tp: T; version?: "fan" | "player"; label?: string;
+  /** When given (pair bundles, owner 2026-12-20), the shopper picks fan/player here - current shirts only, retro has one version. */
+  onVersion?: (v: "fan" | "player") => void;
+  /** false = the normal prices (pair bundles have no discount), true = the bundle price groups */
+  bundlePrice?: boolean;
 }) {
-  const options = patchOptionsFor({ league: shirt.league, kind: shirt.kind, team: shirt.team, season: shirt.season });
-  const max = maxPatchesFor({ league: shirt.league, kind: shirt.kind, season: shirt.season });
-  const pieces = patchPieces(choice.patches, false);
+  const retro = isRetroSeason(shirt.season);
+  const options = patchOptionsFor({ league: shirt.league, kind: shirt.kind, team: shirt.team, season: shirt.season, handle: shirt.handle });
+  const max = maxPatchesFor({ league: shirt.league, kind: shirt.kind, season: shirt.season, handle: shirt.handle });
+  const pieces = patchPieces(choice.patches, retro);
   const fieldId = `bundle-name-${index}`;
 
   return (
@@ -256,6 +261,22 @@ export function ShirtCard({
         </div>
       </fieldset>
 
+      {onVersion && !retro ? (
+        <fieldset className="mb-5 border-0 p-0">
+          <legend className="kv-legend">{tp("version")}</legend>
+          <div className="flex flex-wrap gap-2">
+            {VERSIONS.map((option) => (
+              <OptionButton key={option} pressed={version === option} onClick={() => onVersion(option)}>
+                {option === "fan" ? tp("versionFan") : tp("versionPlayer")}
+                <small className="ms-1.5 text-ink-soft">
+                  <Price value={priceFor(shirt.season, choice.size, option, choice.sleeve, undefined, bundlePrice)} />
+                </small>
+              </OptionButton>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
+
       {/* Sleeve (owner request 2026-11-12): long sleeve priced from the price list's long-sleeve player group */}
       <fieldset className="mb-5 border-0 p-0">
         <legend className="kv-legend">{tp("sleeve")}</legend>
@@ -264,7 +285,7 @@ export function ShirtCard({
             <OptionButton key={option} pressed={choice.sleeve === option} onClick={() => onChange({ sleeve: option })}>
               {option === "short" ? tp("sleeveShort") : tp("sleeveLong")}
               <small className="ms-1.5 text-ink-soft">
-                <Price value={priceFor(shirt.season, choice.size, version, option, undefined, true)} />
+                <Price value={priceFor(shirt.season, choice.size, version, option, undefined, bundlePrice)} />
               </small>
             </OptionButton>
           ))}
